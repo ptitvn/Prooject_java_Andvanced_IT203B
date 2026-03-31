@@ -3,35 +3,58 @@ package service;
 import dao.UserDAO;
 import model.User;
 import util.PasswordUtil;
-import java.util.Scanner;
+
+import java.util.List;
 
 public class UserService {
     private UserDAO userDAO = new UserDAO();
 
-    public User registerFlow(Scanner sc) {
-        System.out.print("Username: ");
-        String u = sc.nextLine();
-        System.out.print("Password: ");
-        String p = sc.nextLine();
-        User newUser = new User(0, u, PasswordUtil.hashPassword(p), "CUSTOMER", "ACTIVE");
-        if (userDAO.register(newUser)) {
-            System.out.println("Đăng ký thành công!");
-            return newUser;
+    // Đăng ký user mới (validate cơ bản)
+    public boolean register(User user) {
+        if (user.getUsername() == null || user.getUsername().trim().isEmpty()) {
+            return false; // username rỗng
         }
-        return null;
+        if (user.getUsername().contains(" ")) {
+            return false; // username chứa khoảng trắng
+        }
+        if (user.getUsername().length() > 30) {
+            return false; // username quá dài
+        }
+        if (user.getFullname() == null || user.getFullname().trim().isEmpty()) {
+            return false; // fullname rỗng
+        }
+        if (user.getFullname().length() < 2 || user.getFullname().length() > 50) {
+            return false; // fullname không hợp lệ
+        }
+        if (user.getPassword() == null || user.getPassword().length() < 6) {
+            return false; // mật khẩu quá ngắn
+        }
+
+        // Hash mật khẩu trước khi lưu
+        user.setPassword(PasswordUtil.hashPassword(user.getPassword()));
+        return userDAO.register(user);
     }
 
-    public User loginFlow(Scanner sc) {
-        System.out.print("Username: ");
-        String u = sc.nextLine();
-        System.out.print("Password: ");
-        String p = sc.nextLine();
-        User logged = userDAO.login(u, PasswordUtil.hashPassword(p));
-        if (logged != null) {
-            System.out.println("Đăng nhập thành công!");
-        } else {
-            System.out.println("Sai thông tin!");
+    // Đăng nhập (validate cơ bản)
+    public User login(String username, String password) {
+        if (username == null || username.trim().isEmpty() ||
+                password == null || password.trim().isEmpty()) {
+            return null; // thiếu thông tin
         }
-        return logged;
+        return userDAO.login(username, PasswordUtil.hashPassword(password));
     }
+
+    // Quản lý user (CRUD)
+    public List<User> getAllUsers() { return userDAO.getAllUsers(); }
+    public User getUserById(int id) { return userDAO.getUserById(id); }
+    public boolean updateUser(User u) { return userDAO.updateUser(u); }
+    public boolean deleteUser(int id) { return userDAO.deleteUser(id); }
+//voo hieu hoa
+    public boolean disableUser(int id) {
+        return userDAO.disableUser(id);
+    }
+    public boolean enableUser(int id) {
+        return userDAO.enableUser(id);
+    }
+
 }

@@ -1,124 +1,84 @@
 package ui;
 
-import service.UserService;
-import service.CategoryService;
 import model.User;
-import model.Category;
+import service.UserService;
+import util.ConsoleColor;
 
-import java.util.*;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         UserService userService = new UserService();
-        CategoryService categoryService = new CategoryService();
-        User currentUser = null;
 
-        // Menu đăng ký / đăng nhập
-        while (currentUser == null) {
-            System.out.println("===== HỆ THỐNG NHÀ HÀNG =====");
+        while (true) {
+            System.out.println("====================================");
+            System.out.println("        HỆ THỐNG NHÀ HÀNG           ");
+            System.out.println("====================================");
             System.out.println("1. Đăng ký (Customer)");
             System.out.println("2. Đăng nhập");
-            System.out.println("0. Thoát");
+            System.out.println("0. Thoát chương trình");
+            System.out.println("------------------------------------");
             System.out.print("Chọn: ");
-            int choice = sc.nextInt(); sc.nextLine();
-
-            switch (choice) {
-                case 1:
-                    userService.registerFlow(sc);
-                    break;
-                case 2:
-                    currentUser = userService.loginFlow(sc);
-                    break;
-                case 0:
-                    System.out.println("Thoát chương trình.");
-                    return;
-                default:
-                    System.out.println("Lựa chọn không hợp lệ!");
+            int choice;
+            try {
+                choice = Integer.parseInt(sc.nextLine());
+            } catch (Exception e) {
+                System.out.println(ConsoleColor.RED + "Vui lòng nhập số hợp lệ!" + ConsoleColor.RESET);
+                continue;
             }
-        }
-
-        // Sau khi đăng nhập thành công → menu quản lý Category
-        while (true) {
-            System.out.println("=== MENU QUẢN LÝ CATEGORY ===");
-            System.out.println("1. Thêm Category");
-            System.out.println("2. Sửa Category");
-            System.out.println("3. Xóa Category");
-            System.out.println("4. Tìm kiếm Category");
-            System.out.println("5. Xem Category (phân trang)");
-            System.out.println("0. Đăng xuất");
-            System.out.print("Chọn: ");
-            int choice = sc.nextInt(); sc.nextLine();
 
             switch (choice) {
-                case 1:
-                    System.out.print("Tên category: ");
-                    String name = sc.nextLine();
-                    Category c = new Category(0, name);
-                    if (categoryService.addCategory(c)) {
-                        System.out.println("Thêm thành công!");
+                case 1 -> {
+                    System.out.print("Username: ");
+                    String username = sc.nextLine();
+                    System.out.print("Password: ");
+                    String password = sc.nextLine();
+                    System.out.print("Fullname: ");
+                    String fullname = sc.nextLine();
+
+                    User newUser = new User(0, username, password, fullname, "CUSTOMER", "ACTIVE");
+                    if (userService.register(newUser)) {
+                        System.out.println(ConsoleColor.GREEN + "Đăng ký thành công!" + ConsoleColor.RESET);
                     } else {
-                        System.out.println("Thêm thất bại!");
+                        System.out.println(ConsoleColor.RED + "Đăng ký thất bại!" + ConsoleColor.RESET);
                     }
-                    break;
+                }
+                case 2 -> {
+                    System.out.print("Username: ");
+                    String username = sc.nextLine();
+                    System.out.print("Password: ");
+                    String password = sc.nextLine();
 
-                case 2:
-                    System.out.print("ID cần sửa: ");
-                    int idUpdate = sc.nextInt(); sc.nextLine();
-                    System.out.print("Tên mới: ");
-                    String newName = sc.nextLine();
-                    Category cUpdate = new Category(idUpdate, newName);
-                    if (categoryService.updateCategory(cUpdate)) {
-                        System.out.println("Cập nhật thành công!");
-                    } else {
-                        System.out.println("Cập nhật thất bại!");
+                    User loggedUser = userService.login(username, password);
+                    if (loggedUser == null) {
+                        System.out.println(ConsoleColor.RED + "Đăng nhập thất bại!" + ConsoleColor.RESET);
+                        break;
                     }
-                    break;
+                    System.out.println(ConsoleColor.GREEN + "Đăng nhập thành công! Xin chào, "
+                            + loggedUser.getFullname() + ConsoleColor.RESET);
 
-                case 3:
-                    System.out.print("ID cần xóa: ");
-                    int idDelete = sc.nextInt(); sc.nextLine();
-                    if (categoryService.deleteCategory(idDelete)) {
-                        System.out.println("Xóa thành công!");
-                    } else {
-                        System.out.println("Xóa thất bại!");
-                    }
-                    break;
-
-                case 4:
-                    System.out.print("Từ khóa: ");
-                    String keyword = sc.nextLine();
-                    List<Category> searchList = categoryService.searchCategory(keyword);
-                    System.out.println("Kết quả tìm kiếm:");
-                    for (Category cat : searchList) {
-                        System.out.println(cat.getId() + " - " + cat.getName());
-                    }
-                    break;
-
-                case 5:
-                    int size = 3; // số bản ghi mỗi trang
-                    int total = categoryService.countCategories();
-                    int totalPages = (int) Math.ceil((double) total / size);
-                    int currentPage = 1;
-                    while (true) {
-                        List<Category> list = categoryService.getCategories(currentPage, size);
-                        System.out.println("Trang " + currentPage + "/" + totalPages);
-                        for (Category cat : list) {
-                            System.out.println(cat.getId() + " - " + cat.getName());
+                    switch (loggedUser.getRole()) {
+                        case "CUSTOMER" -> {
+                            CustomerUI customerUI = new CustomerUI();
+                            customerUI.showMenu(sc, loggedUser.getId());
                         }
-                        System.out.print("Nhập số trang (0 để thoát): ");
-                        int nextPage = sc.nextInt(); sc.nextLine();
-                        if (nextPage == 0) break;
-                        if (nextPage >= 1 && nextPage <= totalPages) currentPage = nextPage;
+                        case "CHEF" -> {
+                            ChefUI chefUI = new ChefUI();
+                            chefUI.showMenu(sc);
+                        }
+                        case "MANAGER", "ADMIN" -> {
+                            ManagerUI managerUI = new ManagerUI();
+                            managerUI.showMenu(sc);
+                        }
+                        default -> System.out.println(ConsoleColor.RED + "Role không hợp lệ!" + ConsoleColor.RESET);
                     }
-                    break;
-
-                case 0:
-                    System.out.println("Đăng xuất thành công!");
+                }
+                case 0 -> {
+                    System.out.println(ConsoleColor.GREEN + "Thoát chương trình!" + ConsoleColor.RESET);
                     return;
-
-                default:
-                    System.out.println("Lựa chọn không hợp lệ!");
+                }
+                default -> System.out.println(ConsoleColor.RED + "Vui lòng nhập số hợp lệ!" + ConsoleColor.RESET);
             }
         }
     }
