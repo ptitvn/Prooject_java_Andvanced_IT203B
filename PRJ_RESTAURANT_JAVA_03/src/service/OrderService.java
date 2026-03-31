@@ -21,12 +21,12 @@ public class OrderService {
         return orderDAO.getActiveOrderByCustomer(customerId);
     }
 
-    // ✅ Lấy đơn hàng đang hoạt động theo bàn
+    //  Lấy đơn hàng đang hoạt động theo bàn
     public Order getActiveOrderByTable(int tableId) {
         return orderDAO.getActiveOrderByTable(tableId);
     }
 
-    // ✅ Thanh toán đơn hàng
+    //  Thanh toán đơn hàng
     public boolean checkoutOrder(int id) {
         return orderDAO.checkoutOrder(id);
     }

@@ -49,7 +49,7 @@ public class UserService {
     public User getUserById(int id) { return userDAO.getUserById(id); }
     public boolean updateUser(User u) { return userDAO.updateUser(u); }
     public boolean deleteUser(int id) { return userDAO.deleteUser(id); }
-//voo hieu hoa
+    //voo hieu hoa
     public boolean disableUser(int id) {
         return userDAO.disableUser(id);
     }

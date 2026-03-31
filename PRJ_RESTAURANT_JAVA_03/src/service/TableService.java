@@ -44,7 +44,7 @@ public class TableService {
         return dao.deleteTable(id);
     }
 
-    // ✅ Giải phóng bàn (set status = AVAILABLE)
+    // Giải phóng bàn (set status = AVAILABLE)
     public boolean releaseTable(int tableId) {
         return dao.releaseTable(tableId);
     }

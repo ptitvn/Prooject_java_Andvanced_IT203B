@@ -95,12 +95,17 @@ public class CustomerUI {
         tableService.updateTable(chosenTable);
 
         currentOrder = new Order(0, customerId, tableId, "PENDING", 0);
-        orderService.addOrder(currentOrder);
-        System.out.println(ConsoleColor.GREEN + "Đã đặt bàn số " + chosenTable.getTableNumber() + ConsoleColor.RESET);
+        if (orderService.addOrder(currentOrder)) {
+            System.out.println(ConsoleColor.GREEN + "Đã đặt bàn số " + chosenTable.getTableNumber() + ConsoleColor.RESET);
+            // currentOrder giờ đã có ID thực tế từ DB
+        } else {
+            System.out.println(ConsoleColor.RED + "Đặt bàn thất bại!" + ConsoleColor.RESET);
+            currentOrder = null;
+        }
     }
 
     private void orderFood(Scanner sc) {
-        if (currentOrder == null) {
+        if (currentOrder == null || currentOrder.getId() <= 0) {
             System.out.println(ConsoleColor.YELLOW + "Bạn cần đặt bàn trước khi gọi món!" + ConsoleColor.RESET);
             return;
         }
@@ -137,17 +142,17 @@ public class CustomerUI {
         }
 
         OrderItem oi = new OrderItem(0, currentOrder.getId(), foodId, qty, chosenFood.getPrice(), "PENDING");
-        // ✅ dùng service đã sửa để gộp số lượng nếu trùng
-        orderItemService.addOrderItem(oi);
-
-        chosenFood.setStock(chosenFood.getStock() - qty);
-        foodService.updateFood(chosenFood);
-
-        System.out.println(ConsoleColor.GREEN + "Bạn đã gọi món: " + chosenFood.getName() + " x" + qty + ConsoleColor.RESET);
+        if (orderItemService.addOrderItem(oi)) {
+            chosenFood.setStock(chosenFood.getStock() - qty);
+            foodService.updateFood(chosenFood);
+            System.out.println(ConsoleColor.GREEN + "Bạn đã gọi món: " + chosenFood.getName() + " x" + qty + ConsoleColor.RESET);
+        } else {
+            System.out.println(ConsoleColor.RED + "Gọi món thất bại!" + ConsoleColor.RESET);
+        }
     }
 
     private void trackOrders() {
-        if (currentOrder == null) {
+        if (currentOrder == null || currentOrder.getId() <= 0) {
             System.out.println(ConsoleColor.YELLOW + "Bạn chưa có đơn hàng nào!" + ConsoleColor.RESET);
             return;
         }
@@ -164,7 +169,7 @@ public class CustomerUI {
     }
 
     private void cancelFood(Scanner sc) {
-        if (currentOrder == null) {
+        if (currentOrder == null || currentOrder.getId() <= 0) {
             System.out.println(ConsoleColor.YELLOW + "Bạn chưa có đơn hàng nào!" + ConsoleColor.RESET);
             return;
         }

@@ -81,7 +81,7 @@ public class TableDAO {
         }
     }
 
-    // ✅ Giải phóng bàn sau khi checkout
+    //  Giải phóng bàn sau khi checkout
     public boolean releaseTable(int tableId) {
         String sql = "UPDATE tables SET status='AVAILABLE' WHERE id=?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
