@@ -25,27 +25,43 @@ public class UserDAO {
 
     // Đăng ký user mới
     public boolean register(User user) {
-        if (existsByUsername(user.getUsername())) return false;
-        String sql = "INSERT INTO users(username,password,fullname,role,status) VALUES(?,?,?,?,?)";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, user.getUsername());
-            ps.setString(2, user.getPassword()); // không mã hóa nếu bạn muốn
-            ps.setString(3, user.getFullname());
-            ps.setString(4, user.getRole());
-            ps.setString(5, user.getStatus());
-            return ps.executeUpdate() > 0;
+        String check = "SELECT id FROM users WHERE username=?";
+        String insert = "INSERT INTO users(username, password, fullname, role, status) VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection conn = DBConnection.getConnection()) {
+
+            // check tồn tại
+            PreparedStatement ps1 = conn.prepareStatement(check);
+            ps1.setString(1, user.getUsername());
+            ResultSet rs = ps1.executeQuery();
+            if (rs.next()) return false;
+
+            // insert
+            PreparedStatement ps2 = conn.prepareStatement(insert);
+            ps2.setString(1, user.getUsername());
+            ps2.setString(2, user.getPassword());
+            ps2.setString(3, user.getFullname());
+            ps2.setString(4, user.getRole());
+            ps2.setString(5, user.getStatus());
+
+            return ps2.executeUpdate() > 0;
+
         } catch (Exception e) {
-            System.out.println(ConsoleColor.RED + "Lỗi đăng ký user: " + e.getMessage() + ConsoleColor.RESET);
+            e.printStackTrace();
         }
         return false;
     }
 
     // Đăng nhập
     public User login(String username, String password) {
-        String sql = "SELECT * FROM users WHERE username=? AND password=? AND status='ACTIVE'";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        String sql = "SELECT * FROM users WHERE username=? AND password=?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setString(1, username);
             ps.setString(2, password);
+
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 return new User(
@@ -57,8 +73,9 @@ public class UserDAO {
                         rs.getString("status")
                 );
             }
+
         } catch (Exception e) {
-            System.out.println(ConsoleColor.RED + "Lỗi đăng nhập: " + e.getMessage() + ConsoleColor.RESET);
+            e.printStackTrace();
         }
         return null;
     }

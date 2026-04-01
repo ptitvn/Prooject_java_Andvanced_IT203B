@@ -191,6 +191,10 @@ public class CustomerUI {
             System.out.println(ConsoleColor.RED + "Không thể hủy món này!" + ConsoleColor.RESET);
             return;
         }
+        Food food = foodService.getFoodById(oi.getFoodId());
+        food.setStock(food.getStock() + oi.getQuantity());
+        foodService.updateFood(food);
+
         orderItemService.deleteOrderItem(id);
         System.out.println(ConsoleColor.GREEN + "Đã hủy món!" + ConsoleColor.RESET);
     }

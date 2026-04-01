@@ -542,13 +542,14 @@ public class ManagerUI {
         }
 
         if (oi.getStatus().equals("READY")) {
-            if (orderItemService.updateStatus(id, "SERVED")) {
-                System.out.println(ConsoleColor.GREEN + "Món đã được duyệt và SERVED!" + ConsoleColor.RESET);
-            } else {
-                System.out.println(ConsoleColor.RED + "Duyệt món thất bại!" + ConsoleColor.RESET);
+            Food f = new FoodService().getFoodById(oi.getFoodId());
+
+            if (f.getStock() < oi.getQuantity()) {
+                System.out.println("Không đủ hàng!");
+                return;
             }
-        } else {
-            System.out.println(ConsoleColor.YELLOW + "Chỉ duyệt món đã nấu xong (READY)!" + ConsoleColor.RESET);
+
+            orderItemService.updateStatus(id, "SERVED");
         }
     }
 }

@@ -5,6 +5,7 @@ public class Food {
     private String name;
     private double price;
     private int stock;
+    private int categoryId;
 
     // Constructor mặc định
     public Food() {
@@ -49,6 +50,13 @@ public class Food {
 
     public void setStock(int stock) {
         this.stock = stock;
+    }
+    public int getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(int categoryId) {
+        this.categoryId = categoryId;
     }
 
     // Hiển thị thông tin dễ debug

@@ -9,15 +9,28 @@ public class OrderDAO {
 
     // Thêm đơn hàng
     public boolean addOrder(Order order) {
-        String sql = "INSERT INTO orders(customer_id, table_id, status, total_amount, order_time) VALUES(?,?,?,?,NOW())";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        String sql = "INSERT INTO orders(customer_id, table_id, status, total_amount) VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
             ps.setInt(1, order.getCustomerId());
             ps.setInt(2, order.getTableId());
             ps.setString(3, order.getStatus());
             ps.setDouble(4, order.getTotalAmount());
-            return ps.executeUpdate() > 0;
+
+            int rows = ps.executeUpdate();
+
+            if (rows > 0) {
+                ResultSet rs = ps.getGeneratedKeys();
+                if (rs.next()) {
+                    order.setId(rs.getInt(1));
+                }
+                return true;
+            }
+
         } catch (Exception e) {
-            System.out.println("Lỗi thêm đơn hàng: " + e.getMessage());
+            e.printStackTrace();
         }
         return false;
     }
@@ -68,25 +81,28 @@ public class OrderDAO {
         return null;
     }
 
-    // ✅ Lấy đơn hàng đang hoạt động theo bàn
+    // Lấy đơn hàng đang hoạt động theo bàn
     public Order getActiveOrderByTable(int tableId) {
-        String sql = "SELECT * FROM orders WHERE table_id=? AND status='PENDING' LIMIT 1";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        String sql = "SELECT * FROM orders WHERE table_id=? AND status='PENDING'";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setInt(1, tableId);
             ResultSet rs = ps.executeQuery();
+
             if (rs.next()) {
-                Order o = new Order(
+                return new Order(
                         rs.getInt("id"),
                         rs.getInt("customer_id"),
                         rs.getInt("table_id"),
                         rs.getString("status"),
                         rs.getDouble("total_amount")
                 );
-                o.setOrderTime(rs.getTimestamp("order_time"));
-                return o;
             }
+
         } catch (Exception e) {
-            System.out.println("Lỗi lấy đơn hàng theo bàn: " + e.getMessage());
+            e.printStackTrace();
         }
         return null;
     }

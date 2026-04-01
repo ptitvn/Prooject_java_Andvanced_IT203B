@@ -36,12 +36,16 @@ public class OrderItemDAO {
     // cập nhật số lượng (dùng khi gộp món)
     public boolean updateOrderItemQuantity(OrderItem oi) {
         String sql = "UPDATE order_items SET quantity=? WHERE id=?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setInt(1, oi.getQuantity());
             ps.setInt(2, oi.getId());
+
             return ps.executeUpdate() > 0;
+
         } catch (Exception e) {
-            System.out.println(ConsoleColor.RED + "Lỗi cập nhật số lượng order_item: " + e.getMessage() + ConsoleColor.RESET);
+            e.printStackTrace();
         }
         return false;
     }
@@ -49,10 +53,13 @@ public class OrderItemDAO {
     // tìm món theo orderId + foodId + status
     public OrderItem findByOrderAndFoodAndStatus(int orderId, int foodId, String status) {
         String sql = "SELECT * FROM order_items WHERE order_id=? AND food_id=? AND status=?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setInt(1, orderId);
             ps.setInt(2, foodId);
             ps.setString(3, status);
+
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
                 return new OrderItem(
@@ -65,7 +72,7 @@ public class OrderItemDAO {
                 );
             }
         } catch (Exception e) {
-            System.out.println(ConsoleColor.RED + "Lỗi tìm order_item: " + e.getMessage() + ConsoleColor.RESET);
+            e.printStackTrace();
         }
         return null;
     }
@@ -124,18 +131,34 @@ public class OrderItemDAO {
     // lấy tất cả món chưa SERVED (cho đầu bếp)
     public List<OrderItem> getPendingItems() {
         List<OrderItem> list = new ArrayList<>();
-        String sql = "SELECT oi.*, f.name FROM order_items oi JOIN foods f ON oi.food_id=f.id WHERE oi.status<>'SERVED'";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ResultSet rs = ps.executeQuery();
+
+        String sql = """
+        SELECT oi.*, f.name AS food_name
+        FROM order_items oi
+        JOIN foods f ON oi.food_id = f.id
+        WHERE oi.status != 'SERVED'
+        ORDER BY oi.id DESC
+    """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
             while (rs.next()) {
-                OrderItem oi = new OrderItem(rs.getInt("id"), rs.getInt("order_id"),
-                        rs.getInt("food_id"), rs.getInt("quantity"),
-                        rs.getDouble("price"), rs.getString("status"));
-                oi.setFoodName(rs.getString("name"));
+                OrderItem oi = new OrderItem(
+                        rs.getInt("id"),
+                        rs.getInt("order_id"),
+                        rs.getInt("food_id"),
+                        rs.getInt("quantity"),
+                        rs.getDouble("price"),
+                        rs.getString("status")
+                );
+                oi.setFoodName(rs.getString("food_name"));
                 list.add(oi);
             }
+
         } catch (Exception e) {
-            System.out.println(ConsoleColor.RED + "Lỗi lấy pending items: " + e.getMessage() + ConsoleColor.RESET);
+            e.printStackTrace();
         }
         return list;
     }

@@ -39,9 +39,16 @@ public class UserService {
     public User login(String username, String password) {
         if (username == null || username.trim().isEmpty() ||
                 password == null || password.trim().isEmpty()) {
-            return null; // thiếu thông tin
+            return null;
         }
-        return userDAO.login(username, PasswordUtil.hashPassword(password));
+
+        User user = userDAO.login(username, PasswordUtil.hashPassword(password));
+
+        if (user != null && "DISABLED".equalsIgnoreCase(user.getStatus())) {
+            return null;
+        }
+
+        return user;
     }
 
     // Quản lý user (CRUD)

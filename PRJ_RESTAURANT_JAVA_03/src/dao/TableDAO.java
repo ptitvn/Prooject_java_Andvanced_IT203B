@@ -84,11 +84,14 @@ public class TableDAO {
     //  Giải phóng bàn sau khi checkout
     public boolean releaseTable(int tableId) {
         String sql = "UPDATE tables SET status='AVAILABLE' WHERE id=?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
             ps.setInt(1, tableId);
             return ps.executeUpdate() > 0;
+
         } catch (Exception e) {
-            System.out.println(ConsoleColor.RED + "Lỗi cập nhật trạng thái bàn: " + e.getMessage() + ConsoleColor.RESET);
+            e.printStackTrace();
         }
         return false;
     }

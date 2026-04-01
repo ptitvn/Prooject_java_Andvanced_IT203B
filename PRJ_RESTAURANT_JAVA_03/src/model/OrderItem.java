@@ -9,6 +9,7 @@ public class OrderItem {
     private String status;
     private String foodName; // tên món để hiển thị
 
+
     public OrderItem(int id, int orderId, int foodId, int quantity, double price, String status) {
         this.id = id;
         this.orderId = orderId;

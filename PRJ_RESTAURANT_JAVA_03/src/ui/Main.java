@@ -46,7 +46,7 @@ public class Main {
                 case 2 -> {
                     System.out.println("\n--- ĐĂNG NHẬP ---");
                     String username = inputNotEmpty(sc, "Username: ");
-                    String password = inputNotEmpty(sc, "Password: "); // Đăng nhập thì chỉ cần không trống là được
+                    String password = inputNotEmpty(sc, "Password: ");
 
                     User loggedUser = userService.login(username, password);
                     if (loggedUser == null) {

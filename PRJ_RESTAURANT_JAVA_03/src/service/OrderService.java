@@ -28,6 +28,10 @@ public class OrderService {
 
     //  Thanh toán đơn hàng
     public boolean checkoutOrder(int id) {
+        Order order = orderDAO.getOrderById(id);
+        if (order == null) return false;
+
+        order.setStatus("COMPLETED");
         return orderDAO.checkoutOrder(id);
     }
 }
